@@ -5,7 +5,7 @@ const { PrismaClient } = require('@prisma/client');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { OpenAI } = require('openai');
 const multer = require('multer');
 const fs = require('fs');
 
@@ -154,8 +154,8 @@ app.post('/api/chat', async (req, res) => {
         return res.json({ respuesta: "Has alcanzado el límite de consultas por esta sesión. ¡Gracias por tu interés en jvargas! Si necesitás más ayuda, por favor contactanos directamente." });
     }
 
-    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'TU_API_KEY_AQUI') {
-        return res.json({ respuesta: "Hola! Soy el asistente de jvargas. Para poder ayudarte mejor, mi equipo debe configurar mi 'cerebro' (API Key). ¡Pero pronto estaré listo para buscarte la casa de tus sueños!" });
+    if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'TU_API_KEY_AQUI') {
+        return res.json({ respuesta: "Hola! Soy el asistente de jvargas. Para poder ayudarte mejor, mi equipo debe configurar mi 'cerebro' (OPENAI_API_KEY). ¡Pero pronto estaré listo para buscarte la casa de tus sueños!" });
     }
 
     try {
@@ -192,14 +192,13 @@ app.post('/api/chat', async (req, res) => {
 
         const catalogoStr = JSON.stringify(catalogoReducido);
 
-        // 4. Inicializar Gemini (Flash es preferido por velocidad y costo)
-        // Using gemini-2.5-flash as verified by find_working_model.js
-        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+        // 4. Inicializar OpenAI
+        const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-        // Usamos systemInstruction que es la forma recomendada para Gemini 1.5+
-        const model = genAI.getGenerativeModel({
-            model: "gemini-2.5-flash",
-            systemInstruction: `Sos un agente inmobiliario experto de 'jvargas'. 
+        let messages = [
+            {
+                role: "system",
+                content: `Sos un agente inmobiliario experto de 'jvargas'. 
             CATÁLOGO FILTRADO (Top 3): ${catalogoStr}
             
             REGLAS:
@@ -207,20 +206,30 @@ app.post('/api/chat', async (req, res) => {
             2. Si no encontrás lo que busca entre estas 3, decí que por ahora no tenés algo exacto pero ofrecé tomar sus datos.
             3. Respuestas cortas y vendedoras (máximo 2 párrafos).
             4. Sé amable y profesional.`
+            }
+        ];
+
+        // 5. Iniciar chat con historial retro-compatible
+        if (historial && Array.isArray(historial)) {
+            historial.forEach(msg => {
+                let role = (msg.role === 'model' || msg.role === 'assistant') ? 'assistant' : 'user';
+                let content = msg.content || (msg.parts && msg.parts[0]?.text) || '';
+                if (content) messages.push({ role, content });
+            });
+        }
+        
+        // Agregar el mensaje actual
+        messages.push({ role: 'user', content: mensaje });
+
+        console.log("Sending to OpenAI gpt-4o-mini...");
+        const completion = await openai.chat.completions.create({
+            model: "gpt-4o-mini",
+            messages: messages,
+            max_tokens: 300
         });
 
-        // 5. Iniciar chat con historial
-        const chat = model.startChat({
-            history: historial || [],
-        });
-
-        const input = mensaje;
-
-        console.log("Sending to Gemini 2.5...");
-        const result = await chat.sendMessage(input);
-        const response = await result.response;
-        const text = response.text();
-        console.log("Gemini response received.");
+        const text = completion.choices[0].message.content;
+        console.log("OpenAI response received.");
 
         // Incrementar contador de rate limit
         chatSessions[sessionKey]++;
