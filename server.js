@@ -145,8 +145,12 @@ app.post('/api/auth/login', async (req, res) => {
 // Obtener todas las propiedades
 // Endpoint para Chatbot con Inteligencia Artificial
 app.post('/api/chat', async (req, res) => {
-    const { mensaje, historial, sessionId } = req.body;
+    const { mensaje, historial, sessionId } = req.body || {};
     const sessionKey = sessionId || req.ip; // Fallback to IP if no sessionId provided
+
+    if (!mensaje || typeof mensaje !== 'string' || !mensaje.trim()) {
+        return res.status(400).json({ error: 'El mensaje no puede estar vacío.' });
+    }
 
     // 1. Rate Limiting Control
     if (!chatSessions[sessionKey]) chatSessions[sessionKey] = 0;
@@ -154,7 +158,8 @@ app.post('/api/chat', async (req, res) => {
         return res.json({ respuesta: "Has alcanzado el límite de consultas por esta sesión. ¡Gracias por tu interés en jvargas! Si necesitás más ayuda, por favor contactanos directamente." });
     }
 
-    if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'TU_API_KEY_AQUI') {
+    const openaiApiKey = (process.env.OPENAI_API_KEY || '').trim();
+    if (!openaiApiKey || openaiApiKey === 'TU_API_KEY_AQUI') {
         return res.json({ respuesta: "Hola! Soy el asistente de jvargas. Para poder ayudarte mejor, mi equipo debe configurar mi 'cerebro' (OPENAI_API_KEY). ¡Pero pronto estaré listo para buscarte la casa de tus sueños!" });
     }
 
@@ -183,9 +188,9 @@ app.post('/api/chat', async (req, res) => {
 
         // 3. Límite de Contexto: Truncar información a 300 caracteres por propiedad
         const catalogoReducido = catalogoFiltrado.map(p => ({
-            id: p.id,
+            id: Number(p.id),
             titulo: p.titulo,
-            precio: `${p.moneda} ${p.precio}`,
+            precio: `${p.moneda || ''} ${p.precio != null ? String(p.precio) : ''}`.trim(),
             barrio: p.barrio,
             info_esencial: (p.resumen_busqueda || '').substring(0, 300) + '...'
         }));
@@ -193,7 +198,7 @@ app.post('/api/chat', async (req, res) => {
         const catalogoStr = JSON.stringify(catalogoReducido);
 
         // 4. Inicializar OpenAI
-        const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+        const openai = new OpenAI({ apiKey: openaiApiKey });
 
         let messages = [
             {
@@ -236,7 +241,11 @@ app.post('/api/chat', async (req, res) => {
 
         res.json({ respuesta: text });
     } catch (error) {
-        console.error('Error en el chatbot:', error);
+        console.error('Error en el chatbot:', {
+            status: error?.status,
+            code: error?.code,
+            message: error?.message || String(error)
+        });
         res.status(500).json({ error: 'Error al procesar mensaje.' });
     }
 });

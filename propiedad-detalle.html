@@ -167,7 +167,7 @@
             if (!propId) { alert('No se encontró ID de propiedad'); return; }
 
             try {
-                const response = await fetch(`/api/propiedades/${propId}`);
+                const response = await fetch(`api/propiedades/${propId}`);
                 const prop = await response.json();
 
                 if (response.ok) {
@@ -187,9 +187,12 @@
                         const mainImg = prop.imagenes_propiedad.find(img => img.es_principal) || prop.imagenes_propiedad[0];
                         document.getElementById('main-image-container').innerHTML = `<img src="${mainImg.url_imagen}" alt="${prop.titulo}">`;
                     }
+                } else {
+                    document.getElementById('prop-title').innerText = prop.error || 'Propiedad no encontrada';
                 }
             } catch (e) {
                 console.error(e);
+                document.getElementById('prop-title').innerText = 'Error al cargar la propiedad';
             }
         });
     </script>

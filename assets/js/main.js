@@ -65,18 +65,43 @@ window.toggleFavorite = (ev, el, id) => {
 };
 
 window.openTab = (evt, tabName) => {
+    const searchResults = document.getElementById('search-results-section');
+    const tabsHeader = document.querySelector('.tabs-header');
+    if (searchResults) searchResults.style.display = 'none';
+    if (tabsHeader) tabsHeader.style.display = 'flex';
+
     document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(tabName).style.display = 'block';
-    if (evt) evt.currentTarget.classList.add('active');
+    const targetTab = document.getElementById(tabName);
+    if (targetTab) targetTab.style.display = 'block';
+    if (evt && evt.currentTarget) {
+        evt.currentTarget.classList.add('active');
+    } else {
+        const btn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+        if (btn) btn.classList.add('active');
+    }
 };
 
 window.activateTabAndScroll = (tabName) => {
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) searchInput.value = '';
     const el = document.querySelector('.tabs-container');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
     window.openTab(null, tabName);
-    const btn = document.getElementById(`tab-${tabName}`);
-    if (btn) btn.classList.add('active');
+};
+
+window.clearSearch = () => {
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) searchInput.value = '';
+    if (window.performSearch) window.performSearch('');
+};
+
+window.filterNavCategory = (category) => {
+    const el = document.querySelector('.tabs-container');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) searchInput.value = category;
+    if (window.performSearch) window.performSearch(category);
 };
 
 // --- Initialization ---
@@ -95,11 +120,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Modal Toggles
-    if (loginBtn) loginBtn.onclick = (e) => { e.preventDefault(); loginModal.style.display = 'flex'; };
+    function resetAuthModal() {
+        const loginCont = document.getElementById('login-container');
+        const regCont = document.getElementById('register-container');
+        const loginErr = document.getElementById('login-error');
+        const regErr = document.getElementById('reg-error');
+        const lForm = document.getElementById('loginForm');
+        const rForm = document.getElementById('registerForm');
+        if (loginCont) loginCont.style.display = 'block';
+        if (regCont) regCont.style.display = 'none';
+        if (loginErr) loginErr.style.display = 'none';
+        if (regErr) regErr.style.display = 'none';
+        if (lForm) lForm.reset();
+        if (rForm) rForm.reset();
+    }
+
+    if (loginBtn) loginBtn.onclick = (e) => {
+        e.preventDefault();
+        resetAuthModal();
+        loginModal.style.display = 'flex';
+    };
     if (logoutBtn) logoutBtn.onclick = (e) => {
         e.preventDefault();
         localStorage.removeItem('userSession');
         location.reload();
+    };
+
+    const statsLink = document.getElementById('stats-link');
+    if (statsLink) statsLink.onclick = (e) => {
+        e.preventDefault();
+        Swal.fire({ title: 'Estadísticas', text: 'El panel de estadísticas estará disponible próximamente.', icon: 'info', confirmButtonColor: '#1a2b4c' });
+    };
+
+    const newsletterForm = document.getElementById('newsletterForm');
+    if (newsletterForm) newsletterForm.onsubmit = (e) => {
+        e.preventDefault();
+        const emailInput = document.getElementById('newsletterEmail');
+        if (!emailInput || !emailInput.value.trim()) return;
+        Swal.fire({
+            icon: 'success',
+            title: '¡Suscripción confirmada!',
+            text: `Recibirás nuestras novedades en ${emailInput.value.trim()}.`,
+            confirmButtonColor: '#1a2b4c'
+        });
+        newsletterForm.reset();
     };
 
     const closeModal = document.querySelector('.close-modal');
@@ -255,6 +319,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (p.tipo_operacion?.toLowerCase() === 'venta' && containers.oportunidades) containers.oportunidades.innerHTML += card;
             if (p.tipo_operacion?.toLowerCase() === 'alquiler' && containers.alquileres) containers.alquileres.innerHTML += card;
         });
+
+        const urlTab = new URLSearchParams(window.location.search).get('tab');
+        if (urlTab && ['destacados', 'oportunidades', 'alquileres', 'nuevos'].includes(urlTab)) {
+            window.activateTabAndScroll(urlTab);
+        }
     } catch (e) {
         console.error(e);
     }

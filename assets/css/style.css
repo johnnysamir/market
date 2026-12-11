@@ -240,9 +240,7 @@ ul {
 /* --- Hero Section (Index) --- */
 .hero-section {
     height: 400px;
-    background-image: url('https://images.unsplash.com/photo-1600596542815-2495db98dada?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');
-    background-size: cover;
-    background-position: center;
+    background: linear-gradient(135deg, #13213c 0%, #1a2b4c 55%, #8c6e44 100%);
     position: relative;
     display: flex;
     align-items: center;
@@ -818,7 +816,35 @@ footer {
 /* --- Responsive --- */
 @media (max-width: 768px) {
     .nav-bar {
+        display: flex;
+        overflow-x: auto;
+        white-space: nowrap;
+        gap: 15px;
+        padding: 10px 15px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .nav-bar::-webkit-scrollbar {
         display: none;
+    }
+
+    .tabs-header {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .tabs-header::-webkit-scrollbar {
+        display: none;
+    }
+
+    .tab-btn {
+        flex: 0 0 auto;
+        padding: 12px 16px;
+        font-size: 14px;
+        white-space: nowrap;
     }
 
     .main-header {

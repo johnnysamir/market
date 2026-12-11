@@ -10,12 +10,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="chat-header">
                     <i class="fa-solid fa-robot"></i>
                     <div>
-                        <div style="font-weight: 700; font-size: 14px;">Asistente jvargas</div>
+                        <div style="font-weight: 700; font-size: 14px;">Asistente La Casona</div>
                         <div style="font-size: 11px; opacity: 0.8;">En línea ahora</div>
                     </div>
                 </div>
                 <div class="chat-messages" id="chat-messages">
-                    <div class="message bot">¡Hola! Soy el asistente virtual de <b>jvargas</b>. ¿En qué puedo ayudarte hoy? ¿Estás buscando alguna propiedad en especial?</div>
+                    <div class="message bot">¡Hola! Soy el asistente virtual de <b>La Casona</b>. ¿En qué puedo ayudarte hoy? ¿Estás buscando alguna propiedad en especial?</div>
                 </div>
                 <div class="chat-input-area">
                     <input type="text" class="chat-input" id="chat-input" placeholder="Escribe tu consulta...">

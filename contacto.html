@@ -15,6 +15,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/chatbot.css">
 </head>
 
 <body>
@@ -34,9 +35,9 @@
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>Volver</span>
             </div>
-            <div class="icon-item dropdown-container">
+            <div class="icon-item" onclick="window.location.href='index.html'">
                 <i class="fa-regular fa-user"></i>
-                <span>Mi Cuenta</span>
+                <span id="contact-user-text">Mi Cuenta</span>
             </div>
         </div>
     </header>
@@ -74,7 +75,7 @@
 
                 <div class="map-container">
                     <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3283.330872276589!2d-58.4687948!3d-34.6210793!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bcca237d82570b%3A0x6291974780655a15!2sArgerich%20325%2C%20C1406%20C%C3%81BA!5e0!3m2!1ses!2sar!4v1707767000000!5m2!1ses!2sar"
+                        src="https://maps.google.com/maps?q=Argerich%20325,%20CABA,%20Argentina&t=&z=15&ie=UTF8&iwloc=&output=embed"
                         width="600" height="450" allowfullscreen="" loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
@@ -129,16 +130,22 @@
                 <a href="https://maps.google.com/?q=Argerich+325,+CABA" target="_blank">
                     <i class="fa-solid fa-location-dot"></i> Argerich 325, Local A, CABA
                 </a>
-                <a href="#"><i class="fa-solid fa-phone"></i> +54 11 1234-5678</a>
-                <a href="#"><i class="fa-regular fa-envelope"></i> contacto@lacasona.com</a>
+                <a href="tel:+541112345678"><i class="fa-solid fa-phone"></i> +54 11 1234-5678</a>
+                <a href="mailto:contacto@lacasona.com"><i class="fa-regular fa-envelope"></i> contacto@lacasona.com</a>
             </div>
         </div>
         <div style="text-align: center; margin-top: 40px; color: #999; font-size: 12px;">
-            © 2024 - Inmobiliaria La Casona - Todos los derechos reservados.
+            © 2026 - Inmobiliaria La Casona - Todos los derechos reservados.
         </div>
     </footer>
 
     <script>
+        const session = JSON.parse(localStorage.getItem('userSession') || 'null');
+        if (session && session.user) {
+            const userEl = document.getElementById('contact-user-text');
+            if (userEl) userEl.innerText = session.user.nombre.split(' ')[0];
+        }
+
         document.getElementById('contactForm').addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -161,6 +168,7 @@
             }, 1500);
         });
     </script>
+    <script src="assets/js/chatbot.js"></script>
 </body>
 
 </html>

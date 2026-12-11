@@ -16,6 +16,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/chatbot.css">
 </head>
 
 <body>
@@ -44,9 +45,9 @@
 
     <nav class="nav-bar">
         <a href="index.html" class="nav-item">Inicio</a>
-        <div class="nav-item">Venta</div>
-        <div class="nav-item">Alquiler</div>
-        <div class="nav-item">Tasaciones</div>
+        <a href="index.html?tab=oportunidades" class="nav-item">Venta</a>
+        <a href="index.html?tab=alquileres" class="nav-item">Alquiler</a>
+        <a href="tasacion.html" class="nav-item">Tasaciones</a>
     </nav>
 
     <main class="form-section">
@@ -182,6 +183,7 @@
             }, 1500);
         });
     </script>
+    <script src="assets/js/chatbot.js"></script>
 </body>
 
 </html>

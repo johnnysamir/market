@@ -37,7 +37,7 @@
                 <span>Volver</span>
             </div>
             <div class="icon-item" style="color: var(--primary-color);">
-                <span id="user-display">Maria Vargas</span>
+                <span id="user-display">Mi Cuenta</span>
             </div>
         </div>
     </header>
@@ -60,7 +60,7 @@
     </main>
 
     <footer>
-        © 2024 - Inmobiliaria La Casona - Todos los derechos reservados.
+        © 2026 - Inmobiliaria La Casona - Todos los derechos reservados.
     </footer>
 
     <script>
@@ -88,7 +88,7 @@
                 // Fetch all property details for the IDs in favorites
                 // For simplicity we fetch all and filter, or fetch one by one
                 // Better approach: fetch all and filter locally for this demo
-                const response = await fetch('/api/propiedades');
+                const response = await fetch('api/propiedades');
                 const allProps = await response.json();
 
                 const myFavorites = allProps.filter(p => favorites.includes(p.id.toString()));

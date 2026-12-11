@@ -255,7 +255,7 @@
             try {
                 listContainer.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">Cargando tus propiedades...</td></tr>';
 
-                const response = await fetch(`/api/propiedades/usuario/${userId}`);
+                const response = await fetch(`api/propiedades/usuario/${userId}`);
                 myProperties = await response.json();
 
                 renderProperties();
@@ -339,7 +339,7 @@
             }).then(async (result) => {
                 if (result.isConfirmed) {
                     try {
-                        const response = await fetch(`/api/propiedades/${id}`, {
+                        const response = await fetch(`api/propiedades/${id}`, {
                             method: 'DELETE'
                         });
 

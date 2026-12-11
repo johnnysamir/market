@@ -335,7 +335,7 @@
             formData.append('imagen', file);
 
             try {
-                const response = await fetch('/api/upload', {
+                const response = await fetch('api/upload', {
                     method: 'POST',
                     body: formData
                 });
@@ -411,7 +411,7 @@
                 submitBtn.disabled = true;
                 submitBtn.innerText = 'Publicando...';
 
-                const response = await fetch('/api/propiedades', {
+                const response = await fetch('api/propiedades', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(formData)

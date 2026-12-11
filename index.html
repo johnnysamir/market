@@ -40,7 +40,7 @@
         </div>
 
         <div class="header-icons">
-            <div class="icon-item">
+            <div class="icon-item" onclick="window.location.href='favoritos.html'">
                 <i class="fa-regular fa-heart"></i>
                 <span>Favoritos</span>
             </div>
@@ -52,7 +52,7 @@
                     <a href="favoritos.html" class="dropdown-item">Mis Favoritos</a>
 
                     <a href="mis-propiedades.html" class="dropdown-item">Mis Propiedades</a>
-                    <a href="#" class="dropdown-item">Estadísticas</a>
+                    <a href="#" id="stats-link" class="dropdown-item">Estadísticas</a>
 
                     <div class="dropdown-divider"></div>
                     <a href="#" id="logout-link" class="dropdown-item logout-item" style="display:none;">Salir de Mi
@@ -67,10 +67,10 @@
     </header>
 
     <nav class="nav-bar">
-        <div class="nav-item">Todas las Propiedades</div>
-        <div class="nav-item">Venta</div>
-        <div class="nav-item">Alquiler</div>
-        <div class="nav-item">Emprendimientos</div>
+        <div class="nav-item" onclick="activateTabAndScroll('nuevos')">Todas las Propiedades</div>
+        <div class="nav-item" onclick="activateTabAndScroll('oportunidades')">Venta</div>
+        <div class="nav-item" onclick="activateTabAndScroll('alquileres')">Alquiler</div>
+        <div class="nav-item" onclick="filterNavCategory('emprendimiento')">Emprendimientos</div>
         <a href="tasacion.html" class="nav-item">Tasaciones</a>
         <div class="nav-item" style="margin-left: auto; color: var(--accent-color);"
             onclick="activateTabAndScroll('nuevos')">Nuevos Ingresos</div>
@@ -81,17 +81,17 @@
         <div class="hero-content">
             <h1>Encuentra tu lugar en el mundo</h1>
             <p>Más de 50 años conectando personas con hogares.</p>
-            <button class="hero-btn">Ver Oportunidades</button>
+            <button class="hero-btn" onclick="activateTabAndScroll('oportunidades')">Ver Oportunidades</button>
         </div>
     </div>
 
     <main class="tabs-container">
 
         <div class="tabs-header">
-            <div class="tab-btn active" onclick="openTab(event, 'destacados')">Propiedades Destacadas</div>
-            <div class="tab-btn" onclick="openTab(event, 'oportunidades')">Oportunidades de Inversión</div>
-            <div class="tab-btn" onclick="openTab(event, 'alquileres')">Alquileres Recientes</div>
-            <div class="tab-btn" id="tab-nuevos" onclick="openTab(event, 'nuevos')">Nuevos Ingresos</div>
+            <div class="tab-btn active" data-tab="destacados" onclick="openTab(event, 'destacados')">Propiedades Destacadas</div>
+            <div class="tab-btn" data-tab="oportunidades" onclick="openTab(event, 'oportunidades')">Oportunidades de Inversión</div>
+            <div class="tab-btn" data-tab="alquileres" onclick="openTab(event, 'alquileres')">Alquileres Recientes</div>
+            <div class="tab-btn" data-tab="nuevos" id="tab-nuevos" onclick="openTab(event, 'nuevos')">Nuevos Ingresos</div>
         </div>
 
         <div id="destacados" class="tab-content" style="display: block;">
@@ -121,7 +121,12 @@
         </div>
 
         <div id="search-results-section" style="display:none; text-align: center;">
-            <h2 class="section-title" style="font-size: 24px; margin-bottom: 20px;">Resultados de Búsqueda</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+                <h2 class="section-title" id="search-results-title" style="font-size: 24px; margin: 0;">Resultados de Búsqueda</h2>
+                <button type="button" onclick="clearSearch()" style="background: var(--primary-color); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                    <i class="fa-solid fa-arrow-left"></i> Volver al catálogo
+                </button>
+            </div>
             <div id="search-results-grid" class="properties-grid">
                 <!-- Javascript will inject results here -->
             </div>
@@ -155,46 +160,46 @@
                     Líderes en el mercado inmobiliario desde 1974. Conectamos sueños con realidades a través de un
                     servicio transparente y profesional.
                 </p>
-                <div style="margin-top: 15px; font-size: 20px; color: var(--primary-color);">
-                    <i class="fa-brands fa-facebook" style="margin-right: 10px; cursor:pointer;"></i>
-                    <i class="fa-brands fa-instagram" style="margin-right: 10px; cursor:pointer;"></i>
-                    <i class="fa-brands fa-whatsapp" style="margin-right: 10px; cursor:pointer;"></i>
+                <div style="margin-top: 15px; font-size: 20px; color: var(--primary-color); display: flex; gap: 12px;">
+                    <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" style="color: inherit;"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" style="color: inherit;"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://wa.me/5491112345678" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" style="color: inherit;"><i class="fa-brands fa-whatsapp"></i></a>
                 </div>
             </div>
             <div class="footer-col">
                 <h4>Navegación</h4>
-                <a href="#">Inicio</a>
-                <a href="#">Propiedades en Venta</a>
-                <a href="#">Alquileres</a>
-                <a href="#">Tasaciones</a>
-                <a href="#">Blog Inmobiliario</a>
+                <a href="index.html">Inicio</a>
+                <a href="index.html?tab=oportunidades">Propiedades en Venta</a>
+                <a href="index.html?tab=alquileres">Alquileres</a>
+                <a href="tasacion.html">Tasaciones</a>
+                <a href="contacto.html">Contacto</a>
             </div>
             <div class="footer-col">
                 <h4>Contacto</h4>
-                <a href="https://maps.google.com/?q=Argerich+325,+CABA" target="_blank" title="Ver en mapa">
+                <a href="https://maps.google.com/?q=Argerich+325,+CABA" target="_blank" rel="noopener noreferrer" title="Ver en mapa">
                     <i class="fa-solid fa-location-dot"></i> Argerich 325, Local A, CABA
                 </a>
-                <a href="#"><i class="fa-solid fa-phone"></i> +54 11 1234-5678</a>
-                <a href="#"><i class="fa-regular fa-envelope"></i> contacto@lacasona.com</a>
+                <a href="tel:+541112345678"><i class="fa-solid fa-phone"></i> +54 11 1234-5678</a>
+                <a href="mailto:contacto@lacasona.com"><i class="fa-regular fa-envelope"></i> contacto@lacasona.com</a>
             </div>
             <div class="footer-col newsletter-box" style="display: flex; flex-direction: column; height: 100%;">
                 <h4 style="margin-top:0;">Suscríbete</h4>
                 <p style="font-size: 12px; color: #666;">Recibe las últimas novedades y oportunidades.</p>
-                <form class="search-form">
-                    <input type="email" placeholder="Tu email"
+                <form class="search-form" id="newsletterForm">
+                    <input type="email" id="newsletterEmail" required placeholder="Tu email"
                         style="border:none; padding: 8px; width: 100%; outline: none;">
-                    <button type="button"
+                    <button type="submit"
                         style="background: var(--primary-color); color: white; border: none; padding: 0 10px; cursor:pointer;">OK</button>
                 </form>
                 <div
                     style="margin-top: auto; padding-top: 20px; font-size: 12px; color: #666; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
-                    Desarrollado por <a href="https://www.jvargas.com.ar" target="_blank"><img
+                    Desarrollado por <a href="https://www.jvargas.com.ar" target="_blank" rel="noopener noreferrer"><img
                             src="assets/img/logo_jvargas.png" alt="Logo JVargas" style="height: 96px; width: auto;"></a>
                 </div>
             </div>
         </div>
         <div style="text-align: center; margin-top: 40px; color: #999; font-size: 12px;">
-            © 2024 - Inmobiliaria La Casona - Todos los derechos reservados.
+            © 2026 - Inmobiliaria La Casona - Todos los derechos reservados.
         </div>
     </footer>
 
