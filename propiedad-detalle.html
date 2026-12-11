@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="assets/css/chatbot.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261211">
+    <link rel="stylesheet" href="assets/css/chatbot.css?v=20261211">
     <style>
         .detail-container {
             max-width: 1200px;
@@ -173,7 +173,9 @@
                 if (response.ok) {
                     document.title = `${prop.titulo} | La Casona`;
                     document.getElementById('prop-title').innerText = prop.titulo;
-                    document.getElementById('prop-location').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${prop.calle} ${prop.altura}, ${prop.barrio}`;
+                    const street = [prop.calle, prop.altura].filter(Boolean).join(' ');
+                    const fullLocation = [street, prop.barrio].filter(Boolean).join(', ') || 'Ubicación a confirmar';
+                    document.getElementById('prop-location').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${fullLocation}`;
                     document.getElementById('prop-price').innerText = `${prop.moneda} ${parseFloat(prop.precio).toLocaleString()}`;
                     document.getElementById('prop-tag').innerText = prop.tipo_operacion.toUpperCase();
                     document.getElementById('prop-desc').innerText = prop.descripcion;
@@ -185,7 +187,16 @@
 
                     if (prop.imagenes_propiedad && prop.imagenes_propiedad.length > 0) {
                         const mainImg = prop.imagenes_propiedad.find(img => img.es_principal) || prop.imagenes_propiedad[0];
-                        document.getElementById('main-image-container').innerHTML = `<img src="${mainImg.url_imagen}" alt="${prop.titulo}">`;
+                        let imgUrl = mainImg.url_imagen || '';
+                        if (imgUrl.startsWith('/uploads')) {
+                            imgUrl = imgUrl.substring(1);
+                        }
+                        const imgEl = document.createElement('img');
+                        imgEl.src = imgUrl;
+                        imgEl.alt = prop.titulo || 'Propiedad';
+                        const imgContainer = document.getElementById('main-image-container');
+                        imgContainer.innerHTML = '';
+                        imgContainer.appendChild(imgEl);
                     }
                 } else {
                     document.getElementById('prop-title').innerText = prop.error || 'Propiedad no encontrada';
@@ -196,7 +207,7 @@
             }
         });
     </script>
-    <script src="assets/js/chatbot.js"></script>
+    <script src="assets/js/chatbot.js?v=20261211"></script>
 </body>
 
 </html>
