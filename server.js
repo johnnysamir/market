@@ -20,27 +20,46 @@ app.use(express.json({ limit: '50mb' })); // Aumentado para soportar base64 de i
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Bounded in-memory session store for Rate Limiting with TTL
+// Bounded in-memory stores for Rate Limiting with TTL
 const chatSessions = new Map();
 const MAX_MESSAGES_PER_SESSION = 10;
 const CHAT_SESSION_TTL_MS = 30 * 60 * 1000;
-const MAX_CHAT_SESSIONS = 1000;
+const MAX_RATE_LIMIT_ENTRIES = 1000;
 
-function getOrCreateChatSession(key) {
+const leadRateStore = new Map();
+const MAX_LEADS_PER_WINDOW = 10;
+const LEAD_WINDOW_MS = 15 * 60 * 1000;
+
+function getOrCreateRateLimitEntry(store, key, ttlMs, maxEntries = MAX_RATE_LIMIT_ENTRIES) {
     const now = Date.now();
-    for (const [k, v] of chatSessions) {
-        if (now > v.expiresAt) chatSessions.delete(k);
+    for (const [k, v] of store) {
+        if (now > v.expiresAt) store.delete(k);
     }
-    let entry = chatSessions.get(key);
+    let entry = store.get(key);
     if (!entry) {
-        if (chatSessions.size >= MAX_CHAT_SESSIONS) {
-            const oldestKey = chatSessions.keys().next().value;
-            if (oldestKey !== undefined) chatSessions.delete(oldestKey);
+        if (store.size >= maxEntries) {
+            const oldestKey = store.keys().next().value;
+            if (oldestKey !== undefined) store.delete(oldestKey);
         }
-        entry = { count: 0, expiresAt: now + CHAT_SESSION_TTL_MS };
-        chatSessions.set(key, entry);
+        entry = { count: 0, expiresAt: now + ttlMs };
+        store.set(key, entry);
     }
     return entry;
+}
+
+function getOrCreateChatSession(key) {
+    return getOrCreateRateLimitEntry(chatSessions, key, CHAT_SESSION_TTL_MS);
+}
+
+function leadRateLimiter(req, res, next) {
+    const forwarded = req.headers['x-forwarded-for'];
+    const clientIp = (typeof forwarded === 'string' && forwarded.split(',')[0].trim()) || req.ip || 'unknown';
+    const entry = getOrCreateRateLimitEntry(leadRateStore, clientIp, LEAD_WINDOW_MS);
+    if (entry.count >= MAX_LEADS_PER_WINDOW) {
+        return res.status(429).json({ error: 'Demasiadas solicitudes. Intenta nuevamente en unos minutos.' });
+    }
+    entry.count++;
+    next();
 }
 
 // Configuración de Multer para almacenamiento de imágenes
@@ -505,7 +524,7 @@ app.delete('/api/propiedades/:id', async (req, res) => {
 // --- Formularios y Leads (Contactos, Tasaciones, Newsletter) ---
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-app.post('/api/contactos', async (req, res) => {
+app.post('/api/contactos', leadRateLimiter, async (req, res) => {
     const { nombre_completo, email, telefono, mensaje, propiedad_id } = req.body || {};
     if (!nombre_completo || !String(nombre_completo).trim() || !email || !EMAIL_REGEX.test(String(email).trim()) || !mensaje || !String(mensaje).trim()) {
         return res.status(400).json({ error: 'Nombre, email válido y mensaje son obligatorios.' });
@@ -534,7 +553,7 @@ app.post('/api/contactos', async (req, res) => {
     }
 });
 
-app.post('/api/tasaciones', async (req, res) => {
+app.post('/api/tasaciones', leadRateLimiter, async (req, res) => {
     const { nombre_completo, email, telefono, tipo_propiedad, direccion_propiedad, mensaje_adicional } = req.body || {};
     if (!nombre_completo || !String(nombre_completo).trim() || !email || !EMAIL_REGEX.test(String(email).trim()) || !telefono || !String(telefono).trim() || !direccion_propiedad || !String(direccion_propiedad).trim()) {
         return res.status(400).json({ error: 'Nombre, email válido, teléfono y dirección son obligatorios.' });
@@ -558,7 +577,7 @@ app.post('/api/tasaciones', async (req, res) => {
     }
 });
 
-app.post('/api/newsletter', async (req, res) => {
+app.post('/api/newsletter', leadRateLimiter, async (req, res) => {
     const { email } = req.body || {};
     if (!email || !EMAIL_REGEX.test(String(email).trim())) {
         return res.status(400).json({ error: 'Email inválido.' });
