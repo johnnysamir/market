@@ -153,17 +153,39 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     const newsletterForm = document.getElementById('newsletterForm');
-    if (newsletterForm) newsletterForm.onsubmit = (e) => {
+    if (newsletterForm) newsletterForm.onsubmit = async (e) => {
         e.preventDefault();
         const emailInput = document.getElementById('newsletterEmail');
         if (!emailInput || !emailInput.value.trim()) return;
-        Swal.fire({
-            icon: 'success',
-            title: '¡Suscripción confirmada!',
-            text: `Recibirás nuestras novedades en ${emailInput.value.trim()}.`,
-            confirmButtonColor: '#1a2b4c'
-        });
-        newsletterForm.reset();
+        const submitBtn = newsletterForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+            const res = await fetch('api/newsletter', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: emailInput.value.trim() })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'No se pudo registrar la suscripción.');
+
+            Swal.fire({
+                icon: 'success',
+                title: '¡Suscripción confirmada!',
+                text: `Recibirás nuestras novedades en ${emailInput.value.trim()}.`,
+                confirmButtonColor: '#1a2b4c'
+            });
+            newsletterForm.reset();
+        } catch (err) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: err.message || 'No se pudo registrar la suscripción.',
+                confirmButtonColor: '#1a2b4c'
+            });
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
     };
 
     const closeModal = document.querySelector('.close-modal');

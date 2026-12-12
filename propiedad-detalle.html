@@ -146,13 +146,16 @@
                 <h3 style="margin-bottom: 15px;">¿Te interesa esta propiedad?</h3>
                 <p style="font-size: 14px; color: #666; margin-bottom: 20px;">Deja tus datos y un asesor te contactará a
                     la brevedad.</p>
-                <input type="text" class="form-input" placeholder="Nombre completo" style="margin-bottom: 10px;">
-                <input type="email" class="form-input" placeholder="Email" style="margin-bottom: 10px;">
-                <textarea class="form-textarea" placeholder="Consulta"
-                    style="margin-bottom: 10px; height: 100px;"></textarea>
-                <button class="contact-btn">Enviar Consulta</button>
+                <form id="propertyContactForm">
+                    <input type="text" id="prop-contact-nombre" class="form-input" required placeholder="Nombre completo" style="margin-bottom: 10px;">
+                    <input type="email" id="prop-contact-email" class="form-input" required placeholder="Email" style="margin-bottom: 10px;">
+                    <textarea id="prop-contact-mensaje" class="form-textarea" required placeholder="Consulta"
+                        style="margin-bottom: 10px; height: 100px;"></textarea>
+                    <button type="submit" id="prop-contact-btn" class="contact-btn">Enviar Consulta</button>
+                    <p id="prop-contact-feedback" style="display:none; margin-top:10px; font-size:13px; text-align:center;"></p>
+                </form>
                 <div style="text-align: center; margin-top: 20px;">
-                    <a href="#" style="color: #25d366; font-weight: 700; text-decoration: none;"><i
+                    <a id="whatsapp-link" href="https://wa.me/5491112345678" target="_blank" rel="noopener noreferrer" style="color: #25d366; font-weight: 700; text-decoration: none;"><i
                             class="fa-brands fa-whatsapp"></i> Consultar por WhatsApp</a>
                 </div>
             </div>
@@ -167,12 +170,16 @@
             if (!propId) { alert('No se encontró ID de propiedad'); return; }
 
             try {
-                const response = await fetch(`api/propiedades/${propId}`);
+                const response = await fetch(`api/propiedades/${encodeURIComponent(propId)}`);
                 const prop = await response.json();
 
                 if (response.ok) {
                     document.title = `${prop.titulo} | La Casona`;
                     document.getElementById('prop-title').innerText = prop.titulo;
+                    const waLink = document.getElementById('whatsapp-link');
+                    if (waLink) {
+                        waLink.href = `https://wa.me/5491112345678?text=${encodeURIComponent(`Hola, estoy interesado en la propiedad: ${prop.titulo}`)}`;
+                    }
                     const street = [prop.calle, prop.altura].filter(Boolean).join(' ');
                     const fullLocation = [street, prop.barrio].filter(Boolean).join(', ') || 'Ubicación a confirmar';
                     document.getElementById('prop-location').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${fullLocation}`;
@@ -206,6 +213,46 @@
                 document.getElementById('prop-title').innerText = 'Error al cargar la propiedad';
             }
         });
+
+        const propContactForm = document.getElementById('propertyContactForm');
+        if (propContactForm) {
+            propContactForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('prop-contact-btn');
+                const feedback = document.getElementById('prop-contact-feedback');
+                const originalText = btn.innerText;
+                btn.disabled = true;
+                btn.innerText = 'Enviando...';
+                feedback.style.display = 'none';
+
+                try {
+                    const res = await fetch('api/contactos', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            propiedad_id: propId ? parseInt(propId, 10) : null,
+                            nombre_completo: document.getElementById('prop-contact-nombre').value,
+                            email: document.getElementById('prop-contact-email').value,
+                            mensaje: document.getElementById('prop-contact-mensaje').value
+                        })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'No se pudo enviar la consulta.');
+
+                    feedback.style.color = '#198754';
+                    feedback.innerText = '¡Consulta enviada! Un asesor se contactará contigo.';
+                    feedback.style.display = 'block';
+                    propContactForm.reset();
+                } catch (err) {
+                    feedback.style.color = '#d9534f';
+                    feedback.innerText = err.message || 'Error al enviar la consulta.';
+                    feedback.style.display = 'block';
+                } finally {
+                    btn.disabled = false;
+                    btn.innerText = originalText;
+                }
+            });
+        }
     </script>
     <script src="assets/js/chatbot.js?v=20261211"></script>
 </body>

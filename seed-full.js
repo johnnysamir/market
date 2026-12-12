@@ -42,21 +42,21 @@ function download(url, dest) {
 }
 
 const propiedades = [
-    { titulo: 'Penthouse de Lujo Puerto Madero', desc: 'Vistas panorámicas al río. Terminaciones de mármol.', operacion: 'Venta', inmueble: 'Departamento', precio: 1250000, barrio: 'Puerto Madero', img: 'penthouse.jpg', destacada: true },
-    { titulo: 'Mansión Minimalista Nordelta', desc: 'Piscina infinity y muelle propio.', operacion: 'Venta', inmueble: 'Casa', precio: 890000, barrio: 'Nordelta', img: 'mansion.jpg', destacada: true },
-    { titulo: 'Petit Hotel Recoleta', desc: 'Joyas arquitectónica reciclada.', operacion: 'Venta', inmueble: 'Casa', precio: 2100000, barrio: 'Recoleta', img: 'frances.jpg', destacada: true },
-    { titulo: 'Loft Industrial San Telmo', desc: 'Techos altos, vigas a la vista.', operacion: 'Venta', inmueble: 'Departamento', precio: 175000, barrio: 'San Telmo', img: 'loft.jpg', destacada: false },
-    { titulo: 'Casa Moderna Villa Urquiza', desc: 'Construcción nueva con paneles solares.', operacion: 'Venta', inmueble: 'Casa', precio: 420000, barrio: 'Villa Urquiza', img: 'moderna.jpg', destacada: false },
-    { titulo: 'Oficina Premium Catalinas', desc: 'Planta libre en torre de categoría.', operacion: 'Alquiler', inmueble: 'Oficina', precio: 4500, barrio: 'Retiro', img: 'oficina_p.jpg', destacada: false },
-    { titulo: 'Local Comercial Barrio Norte', desc: 'Gran visibilidad sobre Av. Santa Fe.', operacion: 'Alquiler', inmueble: 'Local', precio: 850000, barrio: 'Barrio Norte', img: 'local_c.jpg', destacada: false },
-    { titulo: 'Lote Industrial Ezeiza', desc: 'Terreno nivelado en parque industrial.', operacion: 'Venta', inmueble: 'Lote', precio: 150000, barrio: 'Ezeiza', img: 'industrial.jpg', destacada: false },
-    { titulo: 'Depto Moderno Palermo', desc: 'A pasos de Plaza Cortázar con amenities.', operacion: 'Alquiler', inmueble: 'Departamento', precio: 450000, barrio: 'Palermo Soho', img: 'depto_p.jpg', destacada: false },
-    { titulo: 'Duplex con Terraza Belgrano', desc: 'Parrilla propia y muy luminoso.', operacion: 'Alquiler', inmueble: 'Departamento', precio: 580000, barrio: 'Belgrano C', img: 'terraza.jpg', destacada: false },
-    { titulo: 'Casa Quinta Olivos', desc: 'Ideal familia con gran jardín.', operacion: 'Alquiler', inmueble: 'Casa', precio: 2800, barrio: 'Olivos', img: 'quinta.jpg', destacada: false },
-    { titulo: 'Depto Minimalista Caballito', desc: 'Ubicación estratégica cerca del subte.', operacion: 'Venta', inmueble: 'Departamento', precio: 135000, barrio: 'Caballito', img: 'caballito.jpg', destacada: false },
-    { titulo: 'Oficina Coworking Nuñez', desc: 'Espacio moderno para startups.', operacion: 'Alquiler', inmueble: 'Oficina', precio: 300000, barrio: 'Nuñez', img: 'startup.jpg', destacada: false },
-    { titulo: 'Restaurante Las Cañitas', desc: 'Equipado a nuevo para gastronomía.', operacion: 'Alquiler', inmueble: 'Local', precio: 720000, barrio: 'Las Cañitas', img: 'restaurante.jpg', destacada: false },
-    { titulo: 'Duplex de Categoría Martinez', desc: 'Cerca del río en zona exclusiva.', operacion: 'Venta', inmueble: 'Casa', precio: 360000, barrio: 'Martinez', img: 'duplex.jpg', destacada: false }
+    { titulo: 'Penthouse de Lujo Puerto Madero', desc: 'Vistas panorámicas al río. Terminaciones de mármol.', operacion: 'Venta', inmueble: 'Departamento', moneda: 'USD', precio: 1250000, calle: 'Azucena Villaflor', altura: '450', barrio: 'Puerto Madero', img: 'penthouse.jpg', destacada: true, supTotal: 320, supCubierta: 260, amb: 5, dorm: 3, banos: 4, coch: 2 },
+    { titulo: 'Mansión Minimalista Nordelta', desc: 'Piscina infinity y muelle propio.', operacion: 'Venta', inmueble: 'Casa', moneda: 'USD', precio: 890000, calle: 'Av. de los Lagos', altura: '1200', barrio: 'Nordelta', img: 'mansion.jpg', destacada: true, supTotal: 650, supCubierta: 420, amb: 6, dorm: 4, banos: 5, coch: 3 },
+    { titulo: 'Petit Hotel Recoleta', desc: 'Joyas arquitectónica reciclada.', operacion: 'Venta', inmueble: 'Casa', moneda: 'USD', precio: 2100000, calle: 'Av. Alvear', altura: '1850', barrio: 'Recoleta', img: 'frances.jpg', destacada: true, supTotal: 540, supCubierta: 480, amb: 8, dorm: 5, banos: 5, coch: 2 },
+    { titulo: 'Loft Industrial San Telmo', desc: 'Techos altos, vigas a la vista.', operacion: 'Venta', inmueble: 'Departamento', moneda: 'USD', precio: 175000, calle: 'Defensa', altura: '920', barrio: 'San Telmo', img: 'loft.jpg', destacada: false, supTotal: 95, supCubierta: 88, amb: 2, dorm: 1, banos: 1, coch: 0 },
+    { titulo: 'Casa Moderna Villa Urquiza', desc: 'Construcción nueva con paneles solares.', operacion: 'Venta', inmueble: 'Casa', moneda: 'USD', precio: 420000, calle: 'Holmberg', altura: '2340', barrio: 'Villa Urquiza', img: 'moderna.jpg', destacada: false, supTotal: 240, supCubierta: 190, amb: 4, dorm: 3, banos: 3, coch: 2 },
+    { titulo: 'Oficina Premium Catalinas', desc: 'Planta libre en torre de categoría.', operacion: 'Alquiler', inmueble: 'Oficina', moneda: 'USD', precio: 4500, calle: 'Av. Eduardo Madero', altura: '900', barrio: 'Retiro', img: 'oficina_p.jpg', destacada: false, supTotal: 210, supCubierta: 210, amb: 4, dorm: 0, banos: 2, coch: 2 },
+    { titulo: 'Local Comercial Barrio Norte', desc: 'Gran visibilidad sobre Av. Santa Fe.', operacion: 'Alquiler', inmueble: 'Local', moneda: 'ARS', precio: 2800000, calle: 'Av. Santa Fe', altura: '2150', barrio: 'Barrio Norte', img: 'local_c.jpg', destacada: false, supTotal: 140, supCubierta: 140, amb: 2, dorm: 0, banos: 2, coch: 0 },
+    { titulo: 'Lote Industrial Ezeiza', desc: 'Terreno nivelado en parque industrial.', operacion: 'Venta', inmueble: 'Lote', moneda: 'USD', precio: 150000, calle: 'Ruta 205 Km', altura: '41', barrio: 'Ezeiza', img: 'industrial.jpg', destacada: false, supTotal: 2500, supCubierta: 0, amb: 0, dorm: 0, banos: 0, coch: 0 },
+    { titulo: 'Depto Moderno Palermo', desc: 'A pasos de Plaza Cortázar con amenities.', operacion: 'Alquiler', inmueble: 'Departamento', moneda: 'USD', precio: 1800, calle: 'Honduras', altura: '4850', barrio: 'Palermo Soho', img: 'depto_p.jpg', destacada: false, supTotal: 85, supCubierta: 76, amb: 3, dorm: 2, banos: 2, coch: 1 },
+    { titulo: 'Duplex con Terraza Belgrano', desc: 'Parrilla propia y muy luminoso.', operacion: 'Alquiler', inmueble: 'Departamento', moneda: 'USD', precio: 2200, calle: 'Echeverría', altura: '1980', barrio: 'Belgrano C', img: 'terraza.jpg', destacada: false, supTotal: 145, supCubierta: 110, amb: 4, dorm: 3, banos: 2, coch: 1 },
+    { titulo: 'Casa Quinta Olivos', desc: 'Ideal familia con gran jardín.', operacion: 'Alquiler', inmueble: 'Casa', moneda: 'USD', precio: 2800, calle: 'Av. del Libertador', altura: '2740', barrio: 'Olivos', img: 'quinta.jpg', destacada: false, supTotal: 480, supCubierta: 260, amb: 5, dorm: 4, banos: 3, coch: 2 },
+    { titulo: 'Depto Minimalista Caballito', desc: 'Ubicación estratégica cerca del subte.', operacion: 'Venta', inmueble: 'Departamento', moneda: 'USD', precio: 135000, calle: 'Av. Pedro Goyena', altura: '640', barrio: 'Caballito', img: 'caballito.jpg', destacada: false, supTotal: 68, supCubierta: 60, amb: 3, dorm: 2, banos: 1, coch: 1 },
+    { titulo: 'Oficina Coworking Nuñez', desc: 'Espacio moderno para startups.', operacion: 'Alquiler', inmueble: 'Oficina', moneda: 'ARS', precio: 1650000, calle: 'Av. del Libertador', altura: '7420', barrio: 'Nuñez', img: 'startup.jpg', destacada: false, supTotal: 120, supCubierta: 120, amb: 3, dorm: 0, banos: 2, coch: 1 },
+    { titulo: 'Restaurante Las Cañitas', desc: 'Equipado a nuevo para gastronomía.', operacion: 'Alquiler', inmueble: 'Local', moneda: 'USD', precio: 4200, calle: 'Báez', altura: '310', barrio: 'Las Cañitas', img: 'restaurante.jpg', destacada: false, supTotal: 230, supCubierta: 190, amb: 3, dorm: 0, banos: 3, coch: 0 },
+    { titulo: 'Duplex de Categoría Martinez', desc: 'Cerca del río en zona exclusiva.', operacion: 'Venta', inmueble: 'Casa', moneda: 'USD', precio: 360000, calle: 'Alvear', altura: '520', barrio: 'Martinez', img: 'duplex.jpg', destacada: false, supTotal: 185, supCubierta: 150, amb: 4, dorm: 3, banos: 3, coch: 2 }
 ];
 
 async function main() {
@@ -80,15 +80,19 @@ async function main() {
                 tipo_operacion: p.operacion,
                 tipo_inmueble: p.inmueble,
                 precio: p.precio,
-                moneda: p.precio > 50000 ? 'USD' : 'ARS', // Lógica simple para demo
+                moneda: p.moneda,
+                calle: p.calle,
+                altura: p.altura,
                 barrio: p.barrio,
                 ciudad: 'Buenos Aires',
                 estado: 'disponible',
                 destacada: p.destacada,
-                superficie_total: 100, // datos dummy
-                superficie_cubierta: 80,
-                dormitorios: 2,
-                banos: 1,
+                superficie_total: p.supTotal,
+                superficie_cubierta: p.supCubierta,
+                ambientes: p.amb,
+                dormitorios: p.dorm,
+                banos: p.banos,
+                cocheras: p.coch,
                 imagenes_propiedad: {
                     create: {
                         url_imagen: `/uploads/${p.img}`,

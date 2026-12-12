@@ -20,9 +20,28 @@ app.use(express.json({ limit: '50mb' })); // Aumentado para soportar base64 de i
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Simple in-memory session store for Rate Limiting (Reset on server restart)
-const chatSessions = {};
+// Bounded in-memory session store for Rate Limiting with TTL
+const chatSessions = new Map();
 const MAX_MESSAGES_PER_SESSION = 10;
+const CHAT_SESSION_TTL_MS = 30 * 60 * 1000;
+const MAX_CHAT_SESSIONS = 1000;
+
+function getOrCreateChatSession(key) {
+    const now = Date.now();
+    for (const [k, v] of chatSessions) {
+        if (now > v.expiresAt) chatSessions.delete(k);
+    }
+    let entry = chatSessions.get(key);
+    if (!entry) {
+        if (chatSessions.size >= MAX_CHAT_SESSIONS) {
+            const oldestKey = chatSessions.keys().next().value;
+            if (oldestKey !== undefined) chatSessions.delete(oldestKey);
+        }
+        entry = { count: 0, expiresAt: now + CHAT_SESSION_TTL_MS };
+        chatSessions.set(key, entry);
+    }
+    return entry;
+}
 
 // Configuración de Multer para almacenamiento de imágenes
 const storage = multer.diskStorage({
@@ -153,8 +172,8 @@ app.post('/api/chat', async (req, res) => {
     }
 
     // 1. Rate Limiting Control
-    if (!chatSessions[sessionKey]) chatSessions[sessionKey] = 0;
-    if (chatSessions[sessionKey] >= MAX_MESSAGES_PER_SESSION) {
+    const session = getOrCreateChatSession(sessionKey);
+    if (session.count >= MAX_MESSAGES_PER_SESSION) {
         return res.json({ respuesta: "Has alcanzado el límite de consultas por esta sesión. ¡Gracias por tu interés en La Casona! Si necesitás más ayuda, por favor contactanos directamente." });
     }
 
@@ -260,7 +279,7 @@ app.post('/api/chat', async (req, res) => {
         console.log("Groq response received.");
 
         // Incrementar contador de rate limit
-        chatSessions[sessionKey]++;
+        session.count++;
 
         res.json({ respuesta: text });
     } catch (error) {
@@ -480,6 +499,83 @@ app.delete('/api/propiedades/:id', async (req, res) => {
     } catch (error) {
         console.error('Error al eliminar:', error);
         res.status(500).json({ error: 'Error al eliminar la propiedad' });
+    }
+});
+
+// --- Formularios y Leads (Contactos, Tasaciones, Newsletter) ---
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+app.post('/api/contactos', async (req, res) => {
+    const { nombre_completo, email, telefono, mensaje, propiedad_id } = req.body || {};
+    if (!nombre_completo || !String(nombre_completo).trim() || !email || !EMAIL_REGEX.test(String(email).trim()) || !mensaje || !String(mensaje).trim()) {
+        return res.status(400).json({ error: 'Nombre, email válido y mensaje son obligatorios.' });
+    }
+
+    try {
+        let parsedPropId = null;
+        if (propiedad_id !== undefined && propiedad_id !== null && propiedad_id !== '') {
+            const idNum = parseInt(propiedad_id, 10);
+            if (!Number.isNaN(idNum) && idNum > 0) parsedPropId = idNum;
+        }
+
+        const created = await prisma.contactos.create({
+            data: {
+                propiedad_id: parsedPropId,
+                nombre_completo: String(nombre_completo).trim().slice(0, 150),
+                email: String(email).trim().slice(0, 255),
+                telefono: telefono ? String(telefono).trim().slice(0, 50) : null,
+                mensaje: String(mensaje).trim()
+            }
+        });
+        res.status(201).json({ ok: true, id: created.id });
+    } catch (error) {
+        console.error('Error al guardar contacto:', error);
+        res.status(500).json({ error: 'No se pudo registrar la consulta.' });
+    }
+});
+
+app.post('/api/tasaciones', async (req, res) => {
+    const { nombre_completo, email, telefono, tipo_propiedad, direccion_propiedad, mensaje_adicional } = req.body || {};
+    if (!nombre_completo || !String(nombre_completo).trim() || !email || !EMAIL_REGEX.test(String(email).trim()) || !telefono || !String(telefono).trim() || !direccion_propiedad || !String(direccion_propiedad).trim()) {
+        return res.status(400).json({ error: 'Nombre, email válido, teléfono y dirección son obligatorios.' });
+    }
+
+    try {
+        const created = await prisma.tasaciones.create({
+            data: {
+                nombre_completo: String(nombre_completo).trim().slice(0, 150),
+                email: String(email).trim().slice(0, 255),
+                telefono: String(telefono).trim().slice(0, 50),
+                tipo_propiedad: tipo_propiedad ? String(tipo_propiedad).trim().slice(0, 50) : null,
+                direccion_propiedad: String(direccion_propiedad).trim().slice(0, 255),
+                mensaje_adicional: mensaje_adicional ? String(mensaje_adicional).trim() : null
+            }
+        });
+        res.status(201).json({ ok: true, id: created.id });
+    } catch (error) {
+        console.error('Error al guardar tasación:', error);
+        res.status(500).json({ error: 'No se pudo registrar la solicitud de tasación.' });
+    }
+});
+
+app.post('/api/newsletter', async (req, res) => {
+    const { email } = req.body || {};
+    if (!email || !EMAIL_REGEX.test(String(email).trim())) {
+        return res.status(400).json({ error: 'Email inválido.' });
+    }
+
+    try {
+        const created = await prisma.contactos.create({
+            data: {
+                nombre_completo: 'Suscriptor Newsletter',
+                email: String(email).trim().slice(0, 255),
+                mensaje: 'Suscripción al newsletter de novedades y oportunidades'
+            }
+        });
+        res.status(201).json({ ok: true, id: created.id });
+    } catch (error) {
+        console.error('Error al suscribir al newsletter:', error);
+        res.status(500).json({ error: 'No se pudo registrar la suscripción.' });
     }
 });
 
