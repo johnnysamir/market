@@ -155,12 +155,12 @@ app.post('/api/chat', async (req, res) => {
     // 1. Rate Limiting Control
     if (!chatSessions[sessionKey]) chatSessions[sessionKey] = 0;
     if (chatSessions[sessionKey] >= MAX_MESSAGES_PER_SESSION) {
-        return res.json({ respuesta: "Has alcanzado el límite de consultas por esta sesión. ¡Gracias por tu interés en jvargas! Si necesitás más ayuda, por favor contactanos directamente." });
+        return res.json({ respuesta: "Has alcanzado el límite de consultas por esta sesión. ¡Gracias por tu interés en La Casona! Si necesitás más ayuda, por favor contactanos directamente." });
     }
 
-    const openaiApiKey = (process.env.OPENAI_API_KEY || '').trim();
-    if (!openaiApiKey || openaiApiKey === 'TU_API_KEY_AQUI') {
-        return res.json({ respuesta: "Hola! Soy el asistente de jvargas. Para poder ayudarte mejor, mi equipo debe configurar mi 'cerebro' (OPENAI_API_KEY). ¡Pero pronto estaré listo para buscarte la casa de tus sueños!" });
+    const groqApiKey = (process.env.GROQ_API_KEY || '').trim();
+    if (!groqApiKey || groqApiKey === 'TU_API_KEY_AQUI') {
+        return res.json({ respuesta: "Hola! Soy el asistente de La Casona. Para poder ayudarte mejor, mi equipo debe configurar mi 'cerebro' (GROQ_API_KEY). ¡Pero pronto estaré listo para buscarte la casa de tus sueños!" });
     }
 
     try {
@@ -197,13 +197,16 @@ app.post('/api/chat', async (req, res) => {
 
         const catalogoStr = JSON.stringify(catalogoReducido);
 
-        // 4. Inicializar OpenAI
-        const openai = new OpenAI({ apiKey: openaiApiKey });
+        // 4. Inicializar Groq (API compatible con OpenAI)
+        const groq = new OpenAI({
+            apiKey: groqApiKey,
+            baseURL: "https://api.groq.com/openai/v1"
+        });
 
         let messages = [
             {
                 role: "system",
-                content: `Sos un agente inmobiliario experto de 'jvargas'. 
+                content: `Sos un agente inmobiliario experto de 'La Casona'. 
             CATÁLOGO FILTRADO (Top 3): ${catalogoStr}
             
             REGLAS:
@@ -214,9 +217,9 @@ app.post('/api/chat', async (req, res) => {
             }
         ];
 
-        // 5. Iniciar chat con historial retro-compatible
+        // 5. Iniciar chat con historial retro-compatible (últimos 10 mensajes)
         if (historial && Array.isArray(historial)) {
-            historial.forEach(msg => {
+            historial.slice(-10).forEach(msg => {
                 let role = (msg.role === 'model' || msg.role === 'assistant') ? 'assistant' : 'user';
                 let content = msg.content || (msg.parts && msg.parts[0]?.text) || '';
                 if (content) messages.push({ role, content });
@@ -226,15 +229,15 @@ app.post('/api/chat', async (req, res) => {
         // Agregar el mensaje actual
         messages.push({ role: 'user', content: mensaje });
 
-        console.log("Sending to OpenAI gpt-4o-mini...");
-        const completion = await openai.chat.completions.create({
-            model: "gpt-4o-mini",
+        console.log("Sending to Groq llama-3.3-70b-versatile...");
+        const completion = await groq.chat.completions.create({
+            model: "llama-3.3-70b-versatile",
             messages: messages,
             max_tokens: 300
         });
 
         const text = completion.choices[0].message.content;
-        console.log("OpenAI response received.");
+        console.log("Groq response received.");
 
         // Incrementar contador de rate limit
         chatSessions[sessionKey]++;
