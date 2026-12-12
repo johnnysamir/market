@@ -229,12 +229,32 @@ app.post('/api/chat', async (req, res) => {
         // Agregar el mensaje actual
         messages.push({ role: 'user', content: mensaje });
 
-        console.log("Sending to Groq llama-3.3-70b-versatile...");
-        const completion = await groq.chat.completions.create({
-            model: "llama-3.3-70b-versatile",
-            messages: messages,
-            max_tokens: 300
-        });
+        console.log("Sending to Groq...");
+        let completion;
+        const defaultModel = "llama-3.1-8b-instant";
+        try {
+            completion = await groq.chat.completions.create({
+                model: defaultModel,
+                messages: messages,
+                max_tokens: 300
+            });
+        } catch (modelErr) {
+            if (modelErr?.status === 404 || modelErr?.code === 'model_not_found') {
+                const modelsList = await groq.models.list();
+                const chatModel = (modelsList?.data || []).find(m =>
+                    m.id && !/whisper|tts|guard|distil/i.test(m.id)
+                );
+                if (!chatModel) throw modelErr;
+                console.log("Fallback Groq model:", chatModel.id);
+                completion = await groq.chat.completions.create({
+                    model: chatModel.id,
+                    messages: messages,
+                    max_tokens: 300
+                });
+            } else {
+                throw modelErr;
+            }
+        }
 
         const text = completion.choices[0].message.content;
         console.log("Groq response received.");
